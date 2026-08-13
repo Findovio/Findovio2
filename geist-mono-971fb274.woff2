@@ -1,0 +1,29 @@
+{
+  // Cloudflare-Konfiguration für den ECHTEN Findovio-Auftritt auf einem
+  // normalen, eigenen Cloudflare-Account (nicht die OpenAI-"Sites"-Hosting-
+  // Variante, die dieses Starter-Template ursprünglich mitbrachte).
+  //
+  // "database_id" unten ist absichtlich ein Platzhalter – die echte ID
+  // bekommst du erst, wenn du im Cloudflare-Dashboard unter
+  // "Workers & Pages" -> "D1" -> "Create database" deine eigene Datenbank
+  // anlegst. Trag die ID dann hier ein (siehe Anleitung).
+  "name": "findovio",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-08-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // Falls der erste Deploy hier einen Pfadfehler meldet: das ist der
+    // wahrscheinlichste Stolperstein, weil ich diesen Ordner nicht selbst
+    // bauen und prüfen konnte (kein npm-Zugriff in meiner Umgebung).
+    "directory": "./dist/client",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "findovio-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

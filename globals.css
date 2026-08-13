@@ -1,0 +1,117 @@
+import type { ListingKind } from "../../lib/types";
+
+type ListingModalProps = {
+  modal: ListingKind;
+  formTitle: string;
+  onFormTitleChange: (value: string) => void;
+  formCategory: string;
+  onFormCategoryChange: (value: string) => void;
+  formPlace: string;
+  onFormPlaceChange: (value: string) => void;
+  formExternal: boolean;
+  onFormExternalChange: (value: boolean) => void;
+  formAlerts: boolean;
+  onFormAlertsChange: (value: boolean) => void;
+  onClose: () => void;
+  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+};
+
+export function ListingModal({
+  modal,
+  formTitle,
+  onFormTitleChange,
+  formCategory,
+  onFormCategoryChange,
+  formPlace,
+  onFormPlaceChange,
+  formExternal,
+  onFormExternalChange,
+  formAlerts,
+  onFormAlertsChange,
+  onClose,
+  onSubmit,
+}: ListingModalProps) {
+  const isRequest = modal === "request";
+  return (
+    <div className="modal-backdrop" onMouseDown={onClose}>
+      <div className="modal" onMouseDown={(e) => e.stopPropagation()}>
+        <button className="close" onClick={onClose}>×</button>
+        <span className={`kind ${modal}`}>{isRequest ? "GESUCH" : "ANGEBOT"}</span>
+        <h2>{isRequest ? "Was suchst du?" : "Was möchtest du anbieten?"}</h2>
+        <p>Ein klarer Satz genügt. Findovio hilft beim Zuordnen.</p>
+        <form onSubmit={onSubmit}>
+          <label>
+            Titel
+            <input
+              autoFocus
+              required
+              value={formTitle}
+              onChange={(e) => onFormTitleChange(e.target.value)}
+              placeholder={isRequest ? "z. B. Hilfe bei der Gartenarbeit" : "z. B. Hausgemachtes Kräuteröl"}
+            />
+          </label>
+          <label>
+            Kategorie
+            <select value={formCategory} onChange={(e) => onFormCategoryChange(e.target.value)}>
+              <option>Dienstleistungen</option>
+              <option>Waren</option>
+              <option>Handgemacht</option>
+              <option>Lebensmittel</option>
+              <option>Fahrzeuge</option>
+              <option>Immobilien</option>
+              <option>Jobs</option>
+            </select>
+          </label>
+          <label>
+            Ort oder Region
+            <input
+              value={formPlace}
+              onChange={(e) => onFormPlaceChange(e.target.value)}
+              placeholder="z. B. Bern oder Remote"
+            />
+          </label>
+
+          {isRequest && (
+            <>
+              <fieldset className="scope-field">
+                <legend>Wo soll Findovio suchen?</legend>
+                <button type="button" className={!formExternal ? "selected" : ""} onClick={() => onFormExternalChange(false)}>
+                  <span>F</span>
+                  <small><b>Nur auf Findovio</b>Nur Inserate von Findovio-Mitgliedern</small>
+                  <i>{!formExternal ? "✓" : ""}</i>
+                </button>
+                <button type="button" className={formExternal ? "selected" : ""} onClick={() => onFormExternalChange(true)}>
+                  <span>✦</span>
+                  <small><b>Findovio + externer Markt</b>Zusätzlich erlaubte Firmen, Händler und Marktplätze</small>
+                  <i>{formExternal ? "✓" : ""}</i>
+                </button>
+              </fieldset>
+              <label className="alert-option">
+                <input
+                  type="checkbox"
+                  checked={formAlerts}
+                  onChange={(e) => onFormAlertsChange(e.target.checked)}
+                />
+                <span>
+                  <b>Über neue Treffer informieren</b>
+                  <small>Du erhältst eine Meldung, sobald ein besseres Angebot gefunden wird.</small>
+                </span>
+              </label>
+              <div className="form-ai">
+                <span>✦</span>
+                <small>
+                  <b>Du entscheidest über die Quellen</b>
+                  {formExternal
+                    ? "Findovio vergleicht eigene und zugelassene externe Angebote."
+                    : "Dein Gesuch bleibt vollständig innerhalb von Findovio."}
+                </small>
+              </div>
+            </>
+          )}
+
+          <button className="primary" type="submit">Kostenlos veröffentlichen →</button>
+        </form>
+      </div>
+    </div>
+  );
+}

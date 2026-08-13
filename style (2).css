@@ -1,0 +1,71 @@
+# Findovio – Stufe 2 live schalten (echte Konten + Datenbank)
+
+Diese Anleitung gehört zum Code in diesem Ordner. Sie beschreibt, wie du
+diese Version – mit echter Registrierung/Login und einer echten
+Cloudflare-D1-Datenbank – auf deinen eigenen Cloudflare-Account bringst.
+
+Wichtig vorab: Ich konnte diesen Code in meiner Umgebung nicht selbst
+bauen oder testen (kein Zugriff auf npm). Alles wurde sorgfältig nach den
+bestehenden Mustern im Projekt geschrieben und auf Tippfehler geprüft,
+aber der erste echte Build ist der erste echte Test. Wenn dabei ein
+Fehler auftaucht: einfach die Fehlermeldung aus dem Cloudflare-Build-Log
+kopieren und mir schicken, das lösen wir gemeinsam.
+
+## Schritt 1 – Code auf GitHub bringen
+
+1. Gehe auf github.com und erstelle (falls noch nicht vorhanden) einen
+   kostenlosen Account auf deinen eigenen Namen.
+2. Erstelle ein neues, privates Repository, z. B. "findovio".
+3. Lade den Inhalt dieses Ordners hoch (GitHub erlaubt im Browser
+   Drag-and-drop von Dateien/Ordnern über "Add file" -> "Upload files").
+
+## Schritt 2 – D1-Datenbank anlegen
+
+1. Im Cloudflare-Dashboard (der Account aus Stufe 1): links "Workers &
+   Pages" -> Reiter "D1 SQL Database" -> "Create database".
+2. Name z. B. `findovio-db`. Nach dem Erstellen zeigt Cloudflare eine
+   "Database ID" an – die kopierst du.
+3. In der Datei `wrangler.jsonc` (im GitHub-Repo direkt im Browser
+   editierbar) die Zeile mit `REPLACE_WITH_YOUR_D1_DATABASE_ID` durch
+   diese ID ersetzen und speichern.
+
+## Schritt 3 – Cloudflare mit GitHub verbinden (Workers Builds)
+
+1. Im Cloudflare-Dashboard: "Workers & Pages" -> "Create" -> "Workers" ->
+   "Connect to Git".
+2. Dein GitHub-Konto verbinden und das Repository "findovio" auswählen.
+3. Build-Befehl: `npm install && npm run build`
+   Bereitstellungsbefehl (Deploy-Befehl): `npx wrangler deploy`
+4. Bereitstellen/Speichern klicken. Cloudflare baut den Code jetzt selbst –
+   du musst dafür nichts auf deinem eigenen Computer installieren.
+
+## Schritt 4 – Datenbank-Tabellen anlegen
+
+Die Tabellen (Nutzer, Inserate, …) müssen einmalig in der echten
+Datenbank angelegt werden. Das geht am einfachsten direkt im
+Cloudflare-Dashboard:
+
+1. "Workers & Pages" -> "D1 SQL Database" -> deine Datenbank öffnen ->
+   Reiter "Console".
+2. Den Inhalt der Datei `drizzle/0000_findovio_init.sql` aus diesem Ordner
+   komplett hineinkopieren und ausführen.
+
+## Schritt 5 – Testen
+
+Nach dem ersten erfolgreichen Deploy zeigt Cloudflare dir einen Link wie
+`https://findovio.<dein-name>.workers.dev`. Dort sollte jetzt: ein Konto
+erstellt werden können, ein Login funktionieren, und ein neu erstelltes
+Inserat auch nach einem Neuladen noch da sein.
+
+## Was noch NICHT dauerhaft gespeichert wird
+
+Favoriten und das Transaktionszentrum laufen aktuell noch rein im
+Browser (setzen sich beim Neuladen zurück) – das ist der nächste,
+kleinere Ausbauschritt, kein Grundsatzproblem.
+
+## Falls der Build-Ordner-Pfad nicht stimmt
+
+In `wrangler.jsonc` steht unter `"assets"` der Pfad `./dist/client`. Das
+ist meine beste Einschätzung für diesen Vite/vinext-Aufbau, aber ich
+konnte ihn nicht selbst verifizieren. Meldet Cloudflare beim Deploy einen
+Fehler zu diesem Pfad, schick mir einfach die Fehlermeldung.

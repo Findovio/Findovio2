@@ -1,0 +1,84 @@
+-- Von Hand geschriebene erste Migration (siehe README_DEPLOY.md).
+-- Normalerweise erzeugt `npm run db:generate` diese Datei automatisch aus
+-- db/schema.ts. Das ging in dieser Umgebung nicht (kein npm-Zugriff), daher
+-- wurde sie manuell im exakt gleichen Format geschrieben. Vor der nächsten
+-- echten Schema-Änderung: einmal `npm run db:generate` lokal laufen lassen
+-- und prüfen, ob eine neue Migration sauber dazukommt.
+CREATE TABLE `users` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`email` text NOT NULL,
+	`password_hash` text NOT NULL,
+	`password_salt` text NOT NULL,
+	`display_name` text NOT NULL,
+	`initials` text NOT NULL,
+	`place` text DEFAULT 'Schweiz' NOT NULL,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);
+--> statement-breakpoint
+CREATE TABLE `sessions` (
+	`token` text PRIMARY KEY NOT NULL,
+	`user_id` integer NOT NULL,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	`expires_at` text NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE no action
+);
+--> statement-breakpoint
+CREATE TABLE `listings` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`user_id` integer NOT NULL,
+	`kind` text NOT NULL,
+	`title` text NOT NULL,
+	`description` text NOT NULL,
+	`category` text NOT NULL,
+	`place` text NOT NULL,
+	`price` text NOT NULL,
+	`accent` text NOT NULL,
+	`external` integer,
+	`alerts` integer,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE no action
+);
+--> statement-breakpoint
+CREATE TABLE `favorites` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`user_id` integer NOT NULL,
+	`listing_id` integer NOT NULL,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`listing_id`) REFERENCES `listings`(`id`) ON UPDATE no action ON DELETE no action
+);
+--> statement-breakpoint
+CREATE TABLE `transactions` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`buyer_user_id` integer NOT NULL,
+	`seller_user_id` integer NOT NULL,
+	`listing_id` integer,
+	`item_title` text NOT NULL,
+	`item_emoji` text DEFAULT '◇' NOT NULL,
+	`price` text NOT NULL,
+	`place` text NOT NULL,
+	`status` text DEFAULT 'protected' NOT NULL,
+	`payment_method` text NOT NULL,
+	`tracking_code` text,
+	`problem_note` text,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL,
+	FOREIGN KEY (`buyer_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`seller_user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`listing_id`) REFERENCES `listings`(`id`) ON UPDATE no action ON DELETE no action
+);
+--> statement-breakpoint
+-- Beispiel-Konto "Findovio Team", damit die Pinnwand nicht leer startet.
+-- Das Passwort ist absichtlich kein gültiger Hash – ein Login mit diesem
+-- Konto ist nicht möglich.
+INSERT INTO `users` (`id`, `email`, `password_hash`, `password_salt`, `display_name`, `initials`, `place`) VALUES
+	(1, 'beispiele@findovio.ch', 'kein-login-moeglich', 'kein-login-moeglich', 'Findovio Beispiele', 'FB', 'Schweiz');
+--> statement-breakpoint
+INSERT INTO `listings` (`user_id`, `kind`, `title`, `description`, `category`, `place`, `price`, `accent`) VALUES
+	(1, 'offer', 'Hausgemachtes Bio-Walnussöl', 'Kaltgepresst, aus eigenen Schweizer Walnüssen. 250 ml Flaschen.', 'Lebensmittel', 'Bern', 'CHF 18', 'amber'),
+	(1, 'offer', 'Gartenpflege am Wochenende', 'Rasen, Hecken und allgemeine Gartenarbeiten im Raum Bern.', 'Dienstleistungen', 'Bern + 25 km', 'CHF 45 / Std.', 'green'),
+	(1, 'offer', 'Handgemachte Keramikschalen', 'Jedes Stück ein Unikat, lebensmittelecht glasiert und lokal gefertigt.', 'Handgemacht', 'Luzern', 'Ab CHF 32', 'rose'),
+	(1, 'offer', 'Deutsch-Konversation & Korrektur', 'Individuelle Online-Lektionen für Alltag und Beruf.', 'Unterricht', 'Remote', 'CHF 35 / Std.', 'cyan'),
+	(1, 'request', 'Hilfe beim Aufbau eines Onlineshops', 'Suche jemanden, der mir einen kleinen Shop für meine Keramik einrichtet.', 'Dienstleistungen', 'Zürich / Remote', 'Budget CHF 800', 'blue'),
+	(1, 'request', 'Altes Rennvelo gesucht', 'Suche ein fahrtüchtiges Rennvelo aus den 80er- oder 90er-Jahren.', 'Fahrzeuge', 'Basel', 'Bis CHF 500', 'blue');
